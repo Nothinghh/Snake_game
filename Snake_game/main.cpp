@@ -1,15 +1,17 @@
 #include<iostream>
 #include<conio.h>
+#include<windows.h>
 using namespace std;
 bool Gamestart;
 const int width = 40, height = 20;
 int x, y, fruitX, fruitY, score;
 enum eDirection { STOP = 0, LEFT, RIGHT , UP , DOWN };
 eDirection dir;
-int fruit() {
+int tailX[100], tailY[100];
+int nTail;
+void fruit() {
 	fruitX = rand() % width;
 	fruitY = rand() % height;
-	return fruitX, fruitY;
 }
 void setup() {
 	Gamestart = false;
@@ -17,6 +19,8 @@ void setup() {
 	y = height / 2;
 	fruit();
 	score = 0;
+	dir = STOP;
+	nTail = 0;
 }
 void draw(){
 	system("cls");
@@ -35,7 +39,19 @@ void draw(){
 			else if (i == fruitY && j == fruitX) {
 				cout << "F";
 			}
-				cout << " ";
+			else {
+				bool print = false;
+				for (int k = 0; k < nTail; k++) {
+					if (tailX[k] == j && tailY[k] == i) {
+						cout << "o";
+						print = true;
+						}
+				}
+				if (!print) {
+					cout << " ";
+				}
+			}
+				
 			if (j == width - 1) {
 				cout << "#";
 			}
@@ -50,7 +66,7 @@ void draw(){
 }
 void input(){
 	if (_kbhit()) {
-		switch (_getch())
+		switch (tolower(_getch()))
 		{
 		case 'a':
 			dir = LEFT;
@@ -73,6 +89,19 @@ void input(){
 
 }
 void logic(){
+	int prevX = tailX[0];
+	int prevY = tailY[0];
+	int prev2X, prev2Y;
+	tailX[0] = x;
+	tailY[0] = y;
+	for (int i = 1; i < nTail; i++) {
+		prev2X = tailX[i];
+		prev2Y = tailY[i];
+		tailX[i] = prevX;
+		tailY[i] = prevY;
+		prevX = prev2X;
+		prevY = prev2Y; 
+	}
 	switch (dir)
 	{
 	case LEFT:
@@ -105,7 +134,13 @@ void logic(){
 	if (x == fruitX && y == fruitY) {
 		cout << " ";
 		score++;
+		nTail++;
 		fruit();
+	}
+	for (int i = 0; i < nTail; i++) {
+		if (tailX[i] == x && tailY[i] == y) {
+			Gamestart = true;
+		}
 	}
 }
 
@@ -115,6 +150,6 @@ int main() {
 		draw();
 		input();
 		logic();
-
+		Sleep(30);
 	}
 }
